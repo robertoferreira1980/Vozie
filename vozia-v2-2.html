@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Permissions-Policy" content="microphone=*">
+<title>VozIA — Gravador Inteligente + Tradução</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Bricolage+Grotesque:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #07090f;
+  --surface: #0e1118;
+  --surface2: #171c27;
+  --border: #1f2535;
+  --border2: #2a3145;
+  --accent: #4fffb0;
+  --blue: #3b82f6;
+  --purple: #a78bfa;
+  --red: #f43f5e;
+  --yellow: #fbbf24;
+  --text: #e2e8f8;
+  --muted: #64748b;
+  --muted2: #94a3b8;
+  --sp0:#4fffb0;--sp1:#3b82f6;--sp2:#fbbf24;--sp3:#f43f5e;--sp4:#a78bfa;--sp5:#fb923c;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Bricolage Grotesque',sans-serif;
+  min-height:100vh;
+  display:flex;flex-direction:column;align-items:center;
+  overflow-x:hidden;
+}
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(ellipse 60% 40% at 20% 0%, rgba(79,255,176,0.06) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 35% at 80% 100%, rgba(59,130,246,0.05) 0%, transparent 70%);
+}
+
+.wrap{width:100%;max-width:800px;padding:32px 18px 80px;position:relative;z-index:1;}
+
+/* ── HEADER ── */
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:36px;}
+.logo{display:flex;align-items:center;gap:10px;}
+.logo-icon{
+  width:36px;height:36px;border-radius:10px;
+  background:linear-gradient(135deg,var(--accent),var(--blue));
+  display:flex;align-items:center;justify-content:center;font-size:18px;
+}
+.logo-text{font-size:20px;font-weight:800;letter-spacing:-0.5px;}
+.logo-text em{color:var(--accent);font-style:normal;}
+.version{
+  font-family:'IBM Plex Mono',monospace;font-size:10px;
+  letter-spacing:1.5px;color:var(--accent);
+  border:1px solid rgba(79,255,176,0.25);
+  background:rgba(79,255,176,0.05);
+  padding:3px 10px;border-radius:20px;
+}
+
+/* ── MODE TOGGLE ── */
+.mode-toggle{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:20px;padding:6px;
+  display:flex;gap:4px;
+  margin-bottom:24px;
+  position:relative;
+}
+.mode-slider{
+  position:absolute;top:6px;left:6px;
+  height:calc(100% - 12px);
+  background:var(--surface2);
+  border:1px solid var(--border2);
+  border-radius:14px;
+  transition:all 0.35s cubic-bezier(.4,0,.2,1);
+  pointer-events:none;
+  z-index:0;
+}
+.mode-btn{
+  flex:1;padding:10px 0;border:none;background:transparent;
+  cursor:pointer;border-radius:14px;
+  font-family:'Bricolage Grotesque',sans-serif;
+  font-size:13px;font-weight:600;
+  color:var(--muted);transition:color 0.25s;
+  position:relative;z-index:1;
+  display:flex;align-items:center;justify-content:center;gap:7px;
+}
+.mode-btn.active{color:var(--text);}
+.mode-btn .mode-icon{font-size:15px;}
+.mode-badge{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:9px;letter-spacing:1px;
+  padding:2px 7px;border-radius:10px;
+  font-weight:400;
+}
+#modeLive .mode-badge{background:rgba(79,255,176,0.12);color:var(--accent);}
+#modeMeeting .mode-badge{background:rgba(59,130,246,0.12);color:var(--blue);}
+
+/* ── API KEYS ── */
+.keys-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:16px;padding:18px 22px;margin-bottom:18px;
+}
+.keys-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.key-label{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:9px;letter-spacing:1.8px;color:var(--muted);
+  margin-bottom:6px;display:flex;align-items:center;gap:6px;
+}
+.key-req{
+  font-size:8px;padding:1px 6px;border-radius:8px;
+  background:rgba(251,191,36,0.12);color:var(--yellow);letter-spacing:0.5px;
+}
+.key-opt{
+  font-size:8px;padding:1px 6px;border-radius:8px;
+  background:rgba(100,116,139,0.15);color:var(--muted2);letter-spacing:0.5px;
+}
+.key-input{
+  width:100%;background:var(--surface2);
+  border:1px solid var(--border);border-radius:8px;
+  color:var(--text);font-family:'IBM Plex Mono',monospace;
+  font-size:11px;padding:8px 11px;outline:none;
+  transition:border-color 0.2s;
+}
+.key-input::placeholder{color:var(--muted);}
+.key-input:focus{border-color:var(--accent);}
+.key-link{
+  font-family:'IBM Plex Mono',monospace;font-size:9px;
+  color:var(--muted);margin-top:5px;
+}
+.key-link a{color:var(--blue);text-decoration:none;}
+
+/* ── RECORDER CARD ── */
+.rec-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:20px;padding:32px 28px 26px;
+  margin-bottom:18px;text-align:center;position:relative;overflow:hidden;
+}
+.rec-card::after{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--accent) 50%,transparent);
+  opacity:0.3;
+}
+
+/* waveform */
+.wave{height:68px;display:flex;align-items:center;justify-content:center;gap:2px;margin-bottom:22px;}
+.wb{width:3px;background:var(--border);border-radius:2px;height:5px;transition:height 0.09s ease;}
+.wb.on{background:linear-gradient(to top,var(--blue),var(--accent));}
+
+.timer-row{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:6px;}
+.rdot{width:8px;height:8px;border-radius:50%;background:var(--red);opacity:0;}
+.rdot.blink{opacity:1;animation:blink 1s step-end infinite;}
+@keyframes blink{50%{opacity:0;}}
+.timer{font-family:'IBM Plex Mono',monospace;font-size:42px;font-weight:300;letter-spacing:4px;}
+
+.status-bar{
+  font-family:'IBM Plex Mono',monospace;font-size:10px;
+  letter-spacing:2px;text-transform:uppercase;
+  color:var(--muted);min-height:14px;margin-bottom:26px;
+}
+.status-bar.rec{color:var(--red);}
+.status-bar.proc{color:var(--accent);}
+
+.controls{display:flex;align-items:center;justify-content:center;gap:14px;}
+
+/* big record btn */
+.btn-rec{
+  width:68px;height:68px;border-radius:50%;border:none;
+  cursor:pointer;position:relative;outline:none;transition:all 0.2s;
+}
+.btn-rec.idle{
+  background:linear-gradient(135deg,var(--accent),var(--blue));
+  box-shadow:0 0 26px rgba(79,255,176,0.22);
+}
+.btn-rec.idle:hover{transform:scale(1.08);box-shadow:0 0 40px rgba(79,255,176,0.38);}
+.btn-rec.active{background:var(--red);box-shadow:0 0 26px rgba(244,63,94,0.35);}
+.btn-inner{
+  width:25px;height:25px;background:#fff;border-radius:50%;
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  transition:border-radius 0.22s,width 0.22s,height 0.22s;
+}
+.btn-rec.active .btn-inner{border-radius:5px;width:19px;height:19px;}
+.pring{
+  position:absolute;inset:-8px;border-radius:50%;
+  border:2px solid var(--red);opacity:0;pointer-events:none;
+}
+.btn-rec.active .pring{animation:pring 1.6s ease-out infinite;}
+@keyframes pring{0%{transform:scale(1);opacity:.45;}100%{transform:scale(1.35);opacity:0;}}
+
+.btn-icon{
+  width:44px;height:44px;border-radius:50%;
+  border:1px solid var(--border);background:var(--surface2);
+  color:var(--muted);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;transition:all 0.2s;
+}
+.btn-icon:hover:not(:disabled){border-color:var(--accent);color:var(--accent);}
+.btn-icon:disabled{opacity:0.3;cursor:not-allowed;}
+
+.lang-sel{
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:8px;color:var(--muted2);
+  font-family:'IBM Plex Mono',monospace;font-size:11px;
+  padding:5px 9px;cursor:pointer;outline:none;
+}
+.lang-sel:focus{border-color:var(--accent);}
+
+/* ── PROGRESS ── */
+.prog-card{
+  display:none;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:14px;padding:18px 22px;margin-bottom:18px;
+}
+.prog-label{
+  font-family:'IBM Plex Mono',monospace;font-size:10px;
+  letter-spacing:1.5px;color:var(--muted);
+  display:flex;align-items:center;gap:8px;margin-bottom:10px;
+}
+.prog-bg{height:3px;background:var(--border);border-radius:2px;overflow:hidden;}
+.prog-fill{
+  height:100%;
+  background:linear-gradient(90deg,var(--blue),var(--accent));
+  border-radius:2px;width:0%;transition:width 0.3s ease;
+}
+
+/* ── PANELS ── */
+.panel{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:18px;overflow:hidden;margin-bottom:18px;
+}
+.panel-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:13px 20px;border-bottom:1px solid var(--border);
+}
+.panel-title{
+  font-size:10px;font-weight:700;letter-spacing:2px;
+  text-transform:uppercase;color:var(--muted);
+  display:flex;align-items:center;gap:7px;
+}
+.pdot{width:5px;height:5px;border-radius:50%;background:var(--accent);}
+.panel-actions{display:flex;gap:7px;}
+
+.btn-sm{
+  font-family:'IBM Plex Mono',monospace;font-size:9px;
+  letter-spacing:1px;padding:4px 11px;border-radius:20px;
+  border:1px solid var(--border);background:transparent;
+  color:var(--muted);cursor:pointer;transition:all 0.2s;
+}
+.btn-sm:hover:not(:disabled){border-color:var(--accent);color:var(--accent);}
+.btn-sm:disabled{opacity:0.3;cursor:not-allowed;}
+.btn-sm.ai{border-color:rgba(167,139,250,0.35);color:var(--purple);background:rgba(167,139,250,0.07);}
+.btn-sm.ai:hover:not(:disabled){background:rgba(167,139,250,0.15);}
+
+/* transcript */
+.tx-area{
+  padding:22px;min-height:150px;max-height:320px;overflow-y:auto;
+}
+.tx-area::-webkit-scrollbar{width:3px;}
+.tx-area::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+
+.ph{
+  font-family:'IBM Plex Mono',monospace;font-size:11px;
+  color:var(--muted);font-style:italic;line-height:1.9;
+}
+
+/* live text */
+.live-text{
+  font-family:'IBM Plex Mono',monospace;font-size:12px;
+  line-height:1.9;color:var(--muted2);white-space:pre-wrap;
+}
+.interim-text{color:var(--muted);font-style:italic;}
+.live-cursor{
+  display:inline-flex;align-items:center;gap:6px;
+  font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);
+}
+.live-dot{
+  width:5px;height:5px;border-radius:50%;background:var(--accent);
+  animation:lpulse 1s ease infinite;flex-shrink:0;
+}
+@keyframes lpulse{0%,100%{opacity:1;}50%{opacity:0.2;}}
+
+/* utterances */
+.utterance{display:flex;gap:12px;margin-bottom:16px;animation:fadeUp 0.3s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(5px);}to{opacity:1;transform:translateY(0);}}
+.sp-avatar{
+  width:30px;height:30px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:500;
+  border:1.5px solid;
+}
+.utt-body{flex:1;}
+.sp-name{
+  font-size:10px;font-weight:700;letter-spacing:0.5px;
+  font-family:'IBM Plex Mono',monospace;margin-bottom:3px;
+}
+.utt-ts{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--muted);margin-left:7px;font-weight:400;}
+.utt-text{font-size:13px;line-height:1.75;color:var(--text);}
+
+/* legend */
+.legend{
+  display:flex;flex-wrap:wrap;gap:8px;
+  padding:11px 20px;border-top:1px solid var(--border);
+}
+.legend-item{
+  display:flex;align-items:center;gap:5px;
+  font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--muted);
+}
+.lgdot{width:7px;height:7px;border-radius:50%;}
+
+/* summary */
+.sum-area{padding:22px;min-height:100px;font-size:13.5px;line-height:1.8;}
+.sum-loading{
+  display:flex;align-items:center;gap:10px;
+  color:var(--muted);font-family:'IBM Plex Mono',monospace;font-size:11px;
+}
+.spin{
+  width:15px;height:15px;border:2px solid var(--border2);
+  border-top-color:var(--accent);border-radius:50%;
+  animation:spin 0.7s linear infinite;flex-shrink:0;
+}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+footer{
+  text-align:center;font-family:'IBM Plex Mono',monospace;
+  font-size:9px;color:var(--muted);letter-spacing:0.5px;margin-top:4px;
+}
+
+/* Mode-specific accents */
+body.meeting-mode .rec-card::after{
+  background:linear-gradient(90deg,transparent,var(--blue) 50%,transparent);
+}
+body.meeting-mode .wb.on{background:linear-gradient(to top,var(--purple),var(--blue));}
+body.meeting-mode .btn-rec.idle{background:linear-gradient(135deg,var(--blue),var(--purple));box-shadow:0 0 26px rgba(59,130,246,0.22);}
+body.meeting-mode .btn-rec.idle:hover{box-shadow:0 0 40px rgba(59,130,246,0.38);}
+body.meeting-mode .key-input:focus{border-color:var(--blue);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <div class="logo-icon">🎙</div>
+    <div class="logo-text">Voz<em>IA</em></div>
+  </div>
+  <div class="version">v2.0</div>
+</header>
+
+<!-- MODE TOGGLE -->
+<div class="mode-toggle" id="modeToggle">
+  <div class="mode-slider" id="modeSlider"></div>
+  <button class="mode-btn active" id="modeLive" onclick="setMode('live')">
+    <span class="mode-icon">⚡</span>
+    Tempo Real
+    <span class="mode-badge">AO VIVO</span>
+  </button>
+  <button class="mode-btn" id="modeMeeting" onclick="setMode('meeting')">
+    <span class="mode-icon">👥</span>
+    Reunião
+    <span class="mode-badge">DIARIZAÇÃO</span>
+  </button>
+</div>
+
+<!-- API KEYS -->
+<div class="keys-card">
+  <div class="keys-grid">
+    <div>
+      <div class="key-label">
+        ASSEMBLYAI KEY
+        <span class="key-req" id="aaiReq">REUNIÃO</span>
+      </div>
+      <input class="key-input" type="password" id="aaiKey" placeholder="Gratuito em assemblyai.com">
+      <div class="key-link"><a href="https://www.assemblyai.com" target="_blank">assemblyai.com</a> · 100h/mês grátis</div>
+    </div>
+    <div>
+      <div class="key-label">
+        GEMINI API KEY
+        <span class="key-req">TRADUÇÃO + RESUMO</span>
+      </div>
+      <input class="key-input" type="password" id="geminiKey" placeholder="Gratuito em aistudio.google.com">
+      <div class="key-link"><a href="https://aistudio.google.com/app/apikey" target="_blank">aistudio.google.com</a> · 1500 req/dia grátis</div>
+    </div>
+  </div>
+</div>
+
+<!-- RECORDER -->
+<div class="rec-card">
+  <div class="wave" id="waveEl"></div>
+  <div class="timer-row">
+    <div class="rdot" id="rdot"></div>
+    <div class="timer" id="timer">00:00</div>
+  </div>
+  <div class="status-bar" id="statusBar">Pronto para gravar</div>
+  <div class="controls">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:3px;">
+      <select class="lang-sel" id="langSel">
+        <option value="pt">🇧🇷 Português</option>
+        <option value="en">🇺🇸 Inglês</option>
+        <option value="es">🇪🇸 Espanhol</option>
+        <option value="it">🇮🇹 Italiano</option>
+      </select>
+      <div id="langArrow" style="font-family:'IBM Plex Mono',monospace;font-size:8px;color:var(--muted);letter-spacing:1px;display:none;">→ 🇧🇷 PT</div>
+    </div>
+    <button class="btn-rec idle" id="btnRec" onclick="toggleRec()">
+      <div class="pring"></div>
+      <div class="btn-inner"></div>
+    </button>
+    <button class="btn-icon" onclick="clearAll()" title="Limpar">🗑</button>
+  </div>
+</div>
+
+<!-- PROGRESS (meeting mode) -->
+<div class="prog-card" id="progCard">
+  <div class="prog-label">
+    <div class="spin"></div>
+    <span id="progLabel">Enviando áudio...</span>
+  </div>
+  <div class="prog-bg"><div class="prog-fill" id="progFill"></div></div>
+</div>
+
+<!-- TRANSCRIPT PANEL -->
+<div class="panel">
+  <div class="panel-head">
+    <div class="panel-title">
+      <div class="pdot" id="txDot"></div>
+      <span id="txTitle">Transcrição ao vivo</span>
+    </div>
+    <div class="panel-actions">
+      <button class="btn-sm" id="btnCopy" onclick="copyTx()" disabled>COPIAR</button>
+    </div>
+  </div>
+  <div class="tx-area" id="txArea">
+    <div class="ph" id="txPh">A transcrição aparecerá aqui em tempo real enquanto você fala...</div>
+  </div>
+  <div class="legend" id="legend" style="display:none"></div>
+</div>
+
+<!-- SUMMARY PANEL -->
+<div class="panel">
+  <div class="panel-head">
+    <div class="panel-title">
+      <div class="pdot" style="background:var(--purple)"></div>
+      Resumo por IA
+    </div>
+    <button class="btn-sm ai" id="btnSum" onclick="summarize()" disabled>✦ RESUMIR</button>
+  </div>
+  <div class="sum-area" id="sumArea">
+    <div class="ph">Grave algo e clique em "Resumir" para gerar resumo, ata ou pontos principais...</div>
+  </div>
+</div>
+
+<footer>VozIA v2.0 · PT / EN / ES / IT → 🇧🇷 PT · Web Speech + AssemblyAI + Gemini (100% gratuito)</footer>
+</div>
+
+<script>
+// ── SPEAKER PALETTE ─────────────────────────────────
+const SP_COLORS = ['#4fffb0','#3b82f6','#fbbf24','#f43f5e','#a78bfa','#fb923c'];
+const SP_BG     = ['rgba(79,255,176,.11)','rgba(59,130,246,.11)','rgba(251,191,36,.11)',
+                   'rgba(244,63,94,.11)','rgba(167,139,250,.11)','rgba(251,146,60,.11)'];
+const SP_LABELS = ['A','B','C','D','E','F'];
+const SP_NAMES  = ['Falante A','Falante B','Falante C','Falante D','Falante E','Falante F'];
+
+// ── WAVEFORM ─────────────────────────────────────────
+const waveEl = document.getElementById('waveEl');
+const NBARS = 46;
+const wbars = [];
+for(let i=0;i<NBARS;i++){
+  const b=document.createElement('div');
+  b.className='wb';
+  b.style.height=`${4+Math.random()*7}px`;
+  waveEl.appendChild(b);wbars.push(b);
+}
+let waveIv=null;
+function startWave(){waveIv=setInterval(()=>{wbars.forEach(b=>{b.classList.add('on');b.style.height=`${4+Math.random()*52}px`;});},95);}
+function stopWave(){clearInterval(waveIv);waveIv=null;wbars.forEach(b=>{b.classList.remove('on');b.style.height=`${4+Math.random()*7}px`;});}
+
+// ── TIMER ────────────────────────────────────────────
+let secs=0,timerIv=null;
+// timerEl assigned in window.onload
+function startTimer(){secs=0;tickTimer();timerIv=setInterval(tickTimer,1000);}
+function stopTimer(){clearInterval(timerIv);timerIv=null;}
+function tickTimer(){
+  const m=String(Math.floor(secs/60)).padStart(2,'0'),s=String(secs%60).padStart(2,'0');
+  const el=document.getElementById('timer');
+  if(el) el.textContent=`${m}:${s}`;
+  secs++;
+}
+
+// ── MODE ─────────────────────────────────────────────
+let currentMode = 'live'; // 'live' | 'meeting'
+
+function setMode(mode){
+  if(isRec) return;
+  currentMode = mode;
+  const slider = document.getElementById('modeSlider');
+  const livBtn = document.getElementById('modeLive');
+  const metBtn = document.getElementById('modeMeeting');
+  if(!slider||!livBtn||!metBtn) return;
+
+  if(mode === 'live'){
+    slider.style.left='6px';
+    slider.style.width=`calc(50% - 8px)`;
+    livBtn.classList.add('active');
+    metBtn.classList.remove('active');
+    document.body.classList.remove('meeting-mode');
+    const txTitle=document.getElementById('txTitle');
+    if(txTitle) txTitle.textContent='Transcrição ao vivo';
+    const txDot=document.getElementById('txDot');
+    if(txDot) txDot.style.background='var(--accent)';
+    setStatus('Pronto para gravar','');
+  } else {
+    slider.style.left='calc(50% + 2px)';
+    slider.style.width=`calc(50% - 8px)`;
+    livBtn.classList.remove('active');
+    metBtn.classList.add('active');
+    document.body.classList.add('meeting-mode');
+    const txTitle=document.getElementById('txTitle');
+    if(txTitle) txTitle.textContent='Transcrição · Identificação de Falantes';
+    const txDot=document.getElementById('txDot');
+    if(txDot) txDot.style.background='var(--blue)';
+    setStatus('Modo reunião · AssemblyAI','');
+  }
+  clearAll(true);
+}
+
+// init on load — assign all DOM refs and setup listeners
+window.addEventListener('load',()=>{
+  btnRec   = document.getElementById('btnRec');
+  rdot     = document.getElementById('rdot');
+  txArea   = document.getElementById('txArea');
+  btnCopy  = document.getElementById('btnCopy');
+  btnSum   = document.getElementById('btnSum');
+  legend   = document.getElementById('legend');
+  progCard = document.getElementById('progCard');
+  timerEl  = document.getElementById('timer');
+
+  // slider init
+  const slider=document.getElementById('modeSlider');
+  if(slider){ slider.style.width='calc(50% - 8px)'; slider.style.left='6px'; }
+
+  // arrow toggle
+  const sel=document.getElementById('langSel');
+  const arrow=document.getElementById('langArrow');
+  function updateArrow(){ if(arrow) arrow.style.display = sel.value==='pt'?'none':'block'; }
+  if(sel) sel.addEventListener('change', updateArrow);
+  updateArrow();
+});
+
+// ── STATE ────────────────────────────────────────────
+let isRec=false;
+let liveRec=null, liveRec2=null;
+let liveFinal='', liveInterim='';
+let mediaRec=null, audioChunks=[];
+let utterancesData=[];
+
+// DOM refs — populated in window.onload
+let btnRec, rdot, txArea, btnCopy, btnSum, legend, progCard, timerEl;
+
+// ── TOGGLE RECORD ────────────────────────────────────
+async function toggleRec(){
+  if(!isRec) await startRec();
+  else await stopRec();
+}
+
+async function startRec(){
+  isRec=true;
+  liveFinal='';liveInterim='';audioChunks=[];utterancesData=[];
+  if(btnRec) btnRec.className='btn-rec active';
+  if(rdot) rdot.classList.add('blink');
+  setStatus('Gravando...','rec');
+  if(txArea) txArea.innerHTML='';
+  if(legend){ legend.style.display='none'; legend.innerHTML=''; }
+  if(btnCopy) btnCopy.disabled=true;
+  if(btnSum) btnSum.disabled=true;
+  startTimer();startWave();
+
+  // Both modes use getUserMedia — Web Speech API removed (unreliable on Android)
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    const mimeType = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus'
+                   : MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm'
+                   : MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4'
+                   : '';
+    mediaRec = mimeType ? new MediaRecorder(stream,{mimeType}) : new MediaRecorder(stream);
+    mediaRec.ondataavailable=e=>{if(e.data.size>0)audioChunks.push(e.data);};
+
+    if(currentMode==='live'){
+      // Live mode: send chunks every 5s for near-real-time transcription
+      mediaRec.start(5000);
+      mediaRec.ondataavailable=async e=>{
+        if(e.data.size>0 && isRec){
+          audioChunks.push(e.data);
+          await transcribeLiveChunk(e.data);
+        }
+      };
+      const t=ta();
+      if(t) t.innerHTML='<div class="live-cursor"><div class="live-dot"></div><span>Aguardando primeiro chunk (5s)...</span></div>';
+        setStatus('Gravando · transcreve a cada 5s','rec');
+    } else {
+      // Meeting mode: record full audio then diarize
+      mediaRec.start(500);
+    }
+  }catch(e){
+    alert('Erro ao acessar microfone: '+e.message);
+    await stopRec(); return;
+  }
+}
+
+async function stopRec(){
+  isRec=false;
+  if(liveRec){liveRec.onend=null;liveRec.stop();liveRec=null;}
+  stopTimer();stopWave();
+  if(btnRec) btnRec.className='btn-rec idle';
+  if(rdot) rdot.classList.remove('blink');
+
+  if(currentMode==='live'){
+    // Stop recorder — final chunk will be ignored (already transcribed in real-time)
+    if(mediaRec && mediaRec.state!=='inactive'){
+      mediaRec.stream.getTracks().forEach(t=>t.stop());
+      mediaRec.stop();
+    }
+    setStatus(liveFinal.trim()?`Gravação finalizada · ${secs-1}s`:'Nenhum áudio detectado','');
+    if(liveFinal.trim()){
+      if(btnCopy) btnCopy.disabled=false;
+      if(btnSum) btnSum.disabled=false;
+    }
+    renderLiveFinal();
+  } else {
+    setStatus('Processando...','proc');
+    if(mediaRec){
+      mediaRec.stop();
+      mediaRec.onstop=async()=>{
+        const blob=new Blob(audioChunks,{type:'audio/webm'});
+        mediaRec.stream.getTracks().forEach(t=>t.stop());
+        await processAAI(blob);
+      };
+    }
+  }
+}
+
+// ── LIVE SPEECH ──────────────────────────────────────
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function getLang(){
+  const v=document.getElementById('langSel').value;
+  return v==='es'?'es-ES':v==='it'?'it-IT':v==='pt'?'pt-BR':'en-US';
+}
+function getLangName(){
+  const v=document.getElementById('langSel').value;
+  return v==='es'?'espanhol':v==='it'?'italiano':v==='pt'?'português':'inglês';
+}
+function getAAILang(){
+  const v=document.getElementById('langSel').value;
+  return v==='es'?'es':v==='it'?'it':v==='pt'?'pt':'en';
+}
+function needsTranslation(){ return document.getElementById('langSel').value !== 'pt'; }
+
+// Show/hide translation arrow based on lang selection
+
+
+function ta(){return document.getElementById('txArea');}
+
+function startLiveSpeech(previewOnly=false){
+  if(!SR){
+    const t=ta(); if(!previewOnly&&t) t.innerHTML='<div class="ph">⚠️ Use Chrome ou Edge para transcrição ao vivo.</div>';
+    return;
+  }
+  liveRec=new SR();
+  liveRec.lang=getLang();
+  liveRec.continuous=true;
+  liveRec.interimResults=true;
+
+  let pendingTranslation=false;
+  let segmentBuffer='';
+
+  liveRec.onresult=async e=>{
+    let interim='';
+    for(let i=e.resultIndex;i<e.results.length;i++){
+      if(e.results[i].isFinal){
+        const seg=e.results[i].transcript.trim();
+        segmentBuffer+=seg+' ';
+        if(!pendingTranslation){
+          pendingTranslation=true;
+          const translated=await translateSegment(segmentBuffer.trim());
+          liveFinal+=(liveFinal?' ':'')+translated;
+          segmentBuffer='';
+          pendingTranslation=false;
+          renderLivePreview(liveFinal,liveInterim,previewOnly);
+        }
+      } else { interim+=e.results[i].transcript; }
+    }
+    liveInterim=interim;
+    renderLivePreview(liveFinal, interim+(segmentBuffer?' ['+segmentBuffer+']':''), previewOnly);
+  };
+  liveRec.onerror=e=>{
+    console.warn('Speech error:',e.error);
+    if(e.error==='no-speech'||e.error==='aborted') return;
+    if(e.error==='not-allowed'){
+      const t=ta();
+      if(t) t.innerHTML=`<div style="font-family:'IBM Plex Mono',monospace;font-size:12px;line-height:1.9;color:#f43f5e;">
+        ⚠️ Microfone bloqueado pelo navegador.<br><br>
+        <span style="color:var(--muted2)">Para liberar no Android Chrome:<br>
+        1. Toque no 🔒 na barra de endereço<br>
+        2. Permissões → Microfone → Permitir<br>
+        3. Recarregue a página</span>
+      </div>`;
+      setStatus('Permissão negada','rec');
+      isRec=false;
+      if(btnRec) btnRec.className='btn-rec idle';
+      if(rdot) rdot.classList.remove('blink');
+      stopTimer(); stopWave();
+      return;
+    }
+    setStatus('Erro microfone: '+e.error,'rec');
+  };
+  liveRec.onend=()=>{ if(isRec){ try{liveRec.start();}catch(ex){} } };
+  try{
+    liveRec.start();
+    const t=ta();
+    if(!liveFinal&&t) t.innerHTML='<div class="live-cursor"><div class="live-dot"></div><span>Ouvindo em '+getLangName()+'...</span></div>';
+  }catch(ex){ setStatus('Erro ao iniciar gravação','rec'); }
+}
+
+function renderLivePreview(final,interim,isMeetingPreview){
+  const t=ta(); if(!t) return;
+  t.innerHTML='';
+  if(isMeetingPreview){
+    const note=document.createElement('div');
+    note.style.cssText='font-family:IBM Plex Mono,monospace;font-size:9px;letter-spacing:1.5px;color:var(--muted);margin-bottom:10px;';
+    note.textContent='PRÉVIA AO VIVO · Diarização disponível após parar';
+    t.appendChild(note);
+  }
+  if(needsTranslation()){
+    const badge=document.createElement('div');
+    badge.style.cssText='font-family:IBM Plex Mono,monospace;font-size:9px;letter-spacing:1.2px;color:var(--accent);margin-bottom:8px;display:flex;align-items:center;gap:6px;';
+    badge.innerHTML='<span style="opacity:.5">🎙</span> '+getLangName().toUpperCase()+' → <span style="background:rgba(79,255,176,.12);padding:1px 7px;border-radius:8px;">🇧🇷 PORTUGUÊS</span>';
+    t.appendChild(badge);
+  }
+  if(final){
+    const d=document.createElement('div');
+    d.className='live-text'; d.textContent=final;
+    t.appendChild(d);
+  }
+  if(interim){
+    const d=document.createElement('div');
+    d.className='live-text interim-text'; d.textContent=interim;
+    t.appendChild(d);
+  }
+  if(!final&&!interim){
+    const lc=document.createElement('div'); lc.className='live-cursor';
+    lc.innerHTML='<div class="live-dot"></div><span>Ouvindo em '+getLangName()+'...</span>';
+    t.appendChild(lc);
+  }
+  t.scrollTop=t.scrollHeight;
+}
+
+function renderLiveFinal(){
+  const t=ta(); if(!t) return;
+  t.innerHTML='';
+  if(!liveFinal.trim()){t.innerHTML='<div class="ph">Nenhum texto detectado.</div>';return;}
+  const d=document.createElement('div');
+  d.className='live-text'; d.textContent=liveFinal.trim();
+  t.appendChild(d);
+}
+
+// ── LIVE CHUNK TRANSCRIPTION (modo Tempo Real) ───────
+async function transcribeLiveChunk(blob){
+  const apiKey=document.getElementById('aaiKey').value.trim();
+  const t=ta();
+  if(!apiKey){
+    // No key: show raw indicator
+    if(t){
+      const d=document.createElement('div');
+      d.style.cssText='font-family:IBM Plex Mono,monospace;font-size:10px;color:var(--yellow);margin-top:8px;';
+      d.textContent='⚠ Adicione a AssemblyAI key para transcrição';
+      t.innerHTML=''; t.appendChild(d);
+    }
+    return;
+  }
+  try{
+    // Show processing indicator
+    if(t){
+      const existing=t.querySelector('.live-text');
+      const ind=document.createElement('div');
+      ind.className='live-cursor';
+      ind.style.marginTop='8px';
+      ind.innerHTML='<div class="live-dot"></div><span>Transcrevendo chunk...</span>';
+      if(!existing) t.innerHTML='';
+      // only add indicator if not already there
+      if(!t.querySelector('.chunk-processing')) {
+        ind.classList.add('chunk-processing');
+        t.appendChild(ind);
+      }
+    }
+
+    // Upload chunk
+    const up=await fetch('https://api.assemblyai.com/v2/upload',{
+      method:'POST', headers:{authorization:apiKey}, body:blob
+    });
+    const {upload_url}=await up.json();
+
+    // Transcribe (no diarization for speed)
+    const tx=await fetch('https://api.assemblyai.com/v2/transcript',{
+      method:'POST',
+      headers:{authorization:apiKey,'content-type':'application/json'},
+      body:JSON.stringify({audio_url:upload_url, language_code:getAAILang()})
+    });
+    const {id}=await tx.json();
+
+    // Poll
+    let result;
+    while(true){
+      await sleep(1500);
+      const r=await fetch(`https://api.assemblyai.com/v2/transcript/${id}`,{headers:{authorization:apiKey}});
+      result=await r.json();
+      if(result.status==='completed'||result.status==='error') break;
+    }
+    if(result.status==='error'||!result.text) return;
+
+    // Translate if needed
+    const translated=await translateSegment(result.text);
+    liveFinal+=(liveFinal?' ':'')+translated;
+    renderLiveFinal();
+    if(btnCopy) btnCopy.disabled=false;
+    if(btnSum) btnSum.disabled=false;
+  }catch(e){
+    console.warn('Chunk transcription error:',e);
+  }
+}
+
+// ── ASSEMBLYAI (modo Reunião) ─────────────────────────
+async function processAAI(blob){
+  const apiKey=document.getElementById('aaiKey').value.trim();
+  if(!apiKey){
+    setStatus('Transcrição local (sem AssemblyAI key)','');
+    renderFallback();return;
+  }
+  progCard.style.display='block';
+  setProgress(5,'Enviando áudio...');
+  try{
+    // upload
+    const up=await fetch('https://api.assemblyai.com/v2/upload',{
+      method:'POST',headers:{authorization:apiKey},body:blob
+    });
+    const {upload_url}=await up.json();
+    setProgress(28,'Iniciando diarização...');
+
+    // transcribe
+    const tx=await fetch('https://api.assemblyai.com/v2/transcript',{
+      method:'POST',
+      headers:{authorization:apiKey,'content-type':'application/json'},
+      body:JSON.stringify({
+        audio_url:upload_url,
+        speaker_labels:true,
+        language_code:getAAILang()
+      })
+    });
+    const {id}=await tx.json();
+    setProgress(42,'Identificando falantes...');
+
+    // poll
+    let result,poll=0;
+    while(true){
+      await sleep(2500);poll++;
+      const r=await fetch(`https://api.assemblyai.com/v2/transcript/${id}`,{headers:{authorization:apiKey}});
+      result=await r.json();
+      setProgress(Math.min(42+poll*7,92),'Processando...');
+      if(result.status==='completed'||result.status==='error')break;
+    }
+    setProgress(100,'Concluído!');
+    setTimeout(()=>{progCard.style.display='none';},700);
+
+    if(result.status==='error')throw new Error(result.error);
+    utterancesData=result.utterances||[];
+
+    // Translate utterances to Portuguese
+    setProgress(100,'Traduzindo para português...');
+    progCard.style.display='block';
+    utterancesData = await translateUtterances(utterancesData);
+    if(progCard) progCard.style.display='none';
+
+    renderDiarized(utterancesData);
+    setStatus(`Concluído · ${utterancesData.length} falas · ${[...new Set(utterancesData.map(u=>u.speaker))].length} falantes · traduzido`,'');
+    if(btnCopy) btnCopy.disabled=false;
+    if(btnSum) btnSum.disabled=false;
+  }catch(e){
+    progCard.style.display='none';
+    setStatus('Erro AssemblyAI: '+e.message,'rec');
+    renderFallback();
+  }
+}
+
+function renderDiarized(utts){
+  const t=document.getElementById('txArea');
+  const lg=document.getElementById('legend');
+  if(!t||!lg) return;
+  t.innerHTML='';
+  lg.style.display='flex'; lg.innerHTML='';
+  const speakers=[...new Set(utts.map(u=>u.speaker))];
+  speakers.forEach(sp=>{
+    const idx=SP_LABELS.indexOf(sp);
+    const li=document.createElement('div'); li.className='legend-item';
+    li.innerHTML='<div class="lgdot" style="background:'+(SP_COLORS[idx]||SP_COLORS[0])+'"></div>'+(SP_NAMES[idx]||'Falante '+sp);
+    lg.appendChild(li);
+  });
+  utts.forEach(u=>{
+    const idx=SP_LABELS.indexOf(u.speaker);
+    const c=SP_COLORS[idx]||SP_COLORS[0];
+    const bg=SP_BG[idx]||SP_BG[0];
+    const ss=Math.floor((u.start||0)/1000);
+    const ts=String(Math.floor(ss/60)).padStart(2,'0')+':'+String(ss%60).padStart(2,'0');
+    const el=document.createElement('div'); el.className='utterance';
+    el.innerHTML=`<div class="sp-avatar" style="background:${bg};border-color:${c};color:${c}">${u.speaker}</div><div class="utt-body"><div class="sp-name" style="color:${c}">${SP_NAMES[idx]||'Falante '+u.speaker}<span class="utt-ts">${ts}</span></div><div class="utt-text">${u.text}</div></div>`;
+    t.appendChild(el);
+  });
+  t.scrollTop=0;
+}
+
+function renderFallback(){
+  const t=document.getElementById('txArea');
+  if(!t) return;
+  t.innerHTML='';
+  const el=document.createElement('div'); el.className='utterance';
+  el.innerHTML=`<div class="sp-avatar" style="background:${SP_BG[0]};border-color:${SP_COLORS[0]};color:${SP_COLORS[0]}">?</div><div class="utt-body"><div class="sp-name" style="color:${SP_COLORS[0]}">Prévia local</div><div class="utt-text">${liveFinal||'Nenhum texto detectado.'}</div></div>`;
+  t.appendChild(el);
+  if(liveFinal){ if(btnCopy) btnCopy.disabled=false; if(btnSum) btnSum.disabled=false; }
+}
+
+// ── GEMINI HELPER ────────────────────────────────────
+async function callGemini(prompt, maxTokens=1000){
+  const key=document.getElementById('geminiKey').value.trim();
+  if(!key) return null;
+  const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${key}`,{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({
+      contents:[{parts:[{text:prompt}]}],
+      generationConfig:{maxOutputTokens:maxTokens}
+    })
+  });
+  const data=await res.json();
+  if(data.error) throw new Error(data.error.message);
+  return data.candidates?.[0]?.content?.parts?.[0]?.text?.trim()||'';
+}
+
+// ── TRANSLATION HELPERS ──────────────────────────────
+async function translateSegment(text){
+  if(!text.trim()) return text;
+  if(!needsTranslation()) return text;
+  const langName=getLangName();
+  const key=document.getElementById('geminiKey').value.trim();
+  if(!key) return `[${langName.toUpperCase()}] ${text}`;
+  try{
+    const result=await callGemini(`Traduza o texto abaixo de ${langName} para português brasileiro. Retorne APENAS o texto traduzido, sem explicações, sem aspas.\n\nTexto:\n${text}`, 400);
+    return result||`[${langName.toUpperCase()}] ${text}`;
+  }catch(e){
+    return `[${langName.toUpperCase()}] ${text}`;
+  }
+}
+
+async function translateUtterances(utts){
+  if(!needsTranslation()) return utts;
+  const langName=getLangName();
+  const key=document.getElementById('geminiKey').value.trim();
+  if(!key) return utts.map(u=>({...u,text:`[${langName.toUpperCase()}] ${u.text}`}));
+  const numbered=utts.map((u,i)=>`${i+1}. ${u.text}`).join('\n');
+  try{
+    const result=await callGemini(`Traduza cada linha abaixo de ${langName} para português brasileiro.\nMantanha exatamente a numeração. Retorne SOMENTE as linhas numeradas traduzidas, sem mais nada.\n\n${numbered}`, 2000);
+    if(!result) return utts.map(u=>({...u,text:`[${langName.toUpperCase()}] ${u.text}`}));
+    const lines=result.split('\n').filter(l=>l.trim());
+    return utts.map((u,i)=>{
+      const line=lines.find(l=>l.startsWith(`${i+1}.`));
+      const translated=line?line.replace(/^\d+\.\s*/,'').trim():u.text;
+      return {...u,text:translated};
+    });
+  }catch(e){
+    return utts.map(u=>({...u,text:`[${langName.toUpperCase()}] ${u.text}`}));
+  }
+}
+
+// ── SUMMARIZE ────────────────────────────────────────
+async function summarize(){
+  const key=document.getElementById('geminiKey').value.trim();
+  const sumArea=document.getElementById('sumArea');
+
+  let text='';
+  if(utterancesData.length>0){
+    text=utterancesData.map(u=>{
+      const idx=SP_LABELS.indexOf(u.speaker);
+      return `${SP_NAMES[idx]||'Falante '+u.speaker}: ${u.text}`;
+    }).join('\n');
+  } else { text=liveFinal.trim(); }
+  if(!text) return;
+
+  sumArea.innerHTML='<div class="sum-loading"><div class="spin"></div> Gerando resumo...</div>';
+  if(btnSum) btnSum.disabled=true;
+
+  if(!key){
+    await sleep(600);
+    const pts=text.split(/[.!?\n]+/).filter(s=>s.trim().length>20).slice(0,5).map(s=>`• ${s.trim()}`).join('\n');
+    sumArea.innerHTML=`<div style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--yellow);letter-spacing:1.5px;margin-bottom:12px">RESUMO LOCAL · Adicione API Gemini para resumo com IA</div><div style="white-space:pre-wrap;font-size:13px;line-height:1.8">${pts}</div>`;
+    if(btnSum) btnSum.disabled=false; return;
+  }
+
+  const isMeeting=currentMode==='meeting'&&utterancesData.length>0;
+  const prompt=isMeeting
+    ? `Você é um assistente especializado em reuniões. Analise a transcrição com identificação de falantes e gere:\n\n**1. Resumo executivo** (3-4 frases)\n**2. Contribuição por falante** (o que cada pessoa trouxe de relevante)\n**3. Decisões tomadas**\n**4. Próximas ações** (com responsável quando identificável)\n\nResponda em português, seja objetivo e profissional.\n\nTranscrição:\n${text}`
+    : `Você é um assistente de produtividade. Analise a transcrição e gere:\n\n**1. Resumo** (2-3 frases)\n**2. Pontos principais** (bullet points)\n**3. Próximas ações** (se houver)\n\nResponda em português, seja conciso.\n\nTranscrição:\n${text}`;
+
+  try{
+    const out=await callGemini(prompt, 1000);
+    sumArea.innerHTML=`<div style="white-space:pre-wrap;line-height:1.85">${out.replace(/\*\*(.*?)\*\*/g,'<strong style="color:var(--accent)">$1</strong>')}</div>`;
+  }catch(e){
+    sumArea.innerHTML=`<span style="color:var(--red);font-family:'IBM Plex Mono',monospace;font-size:11px">Erro: ${e.message}</span>`;
+  }
+  if(btnSum) btnSum.disabled=false;
+}
+
+// ── COPY ─────────────────────────────────────────────
+function copyTx(){
+  let text='';
+  if(utterancesData.length>0){
+    text=utterancesData.map(u=>{const idx=SP_LABELS.indexOf(u.speaker);return `[${SP_NAMES[idx]||u.speaker}]: ${u.text}`;}).join('\n');
+  } else { text=liveFinal.trim(); }
+  navigator.clipboard.writeText(text);
+  if(btnCopy){ btnCopy.textContent='COPIADO!'; setTimeout(()=>btnCopy.textContent='COPIAR',2000); }
+}
+
+// ── CLEAR ────────────────────────────────────────────
+function clearAll(silently=false){
+  if(isRec&&!silently) return;
+  liveFinal='';liveInterim='';secs=0;utterancesData=[];audioChunks=[];
+  if(timerEl) timerEl.textContent='00:00';
+  else { const t=document.getElementById('timer'); if(t) t.textContent='00:00'; }
+  const phText = currentMode==='meeting'
+    ? 'Grave a reunião. Após parar, a diarização será processada automaticamente...'
+    : 'A transcrição aparecerá aqui em tempo real enquanto você fala...';
+  if(txArea) txArea.innerHTML=`<div class="ph">${phText}</div>`;
+  const sumArea=document.getElementById('sumArea');
+  if(sumArea) sumArea.innerHTML='<div class="ph">Grave algo e clique em "Resumir" para gerar resumo, ata ou pontos principais...</div>';
+  if(legend){ legend.style.display='none'; legend.innerHTML=''; }
+  if(progCard) progCard.style.display='none';
+  if(btnCopy) btnCopy.disabled=true;
+  if(btnSum) btnSum.disabled=true;
+  if(!silently) setStatus('Pronto para gravar','');
+}
+
+// ── HELPERS ──────────────────────────────────────────
+function setStatus(txt,cls){
+  const el=document.getElementById('statusBar');
+  if(el){el.textContent=txt;el.className='status-bar'+(cls?' '+cls:'');}
+}
+function setProgress(pct,label){
+  const fill=document.getElementById('progFill');
+  const lbl=document.getElementById('progLabel');
+  if(fill) fill.style.width=pct+'%';
+  if(lbl) lbl.textContent=label;
+}
+function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+</script>
+</body>
+</html>
